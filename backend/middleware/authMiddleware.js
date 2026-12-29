@@ -3,17 +3,16 @@ import User from "../models/User.js";
 
 const authMiddleware = async (req, res, next) => {
   try {
-    // 1. Read the Authorization header
     const authHeader = req.headers.authorization;
 
-    // 2. Check whether a Bearer token exists
+    // Check whether the Authorization header exists
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       const error = new Error("Authentication required");
       error.statusCode = 401;
       return next(error);
     }
 
-    // 3. Extract the token
+    // Extract JWT from the Bearer header
     const token = authHeader.split(" ")[1];
 
     if (!token) {
@@ -22,10 +21,27 @@ const authMiddleware = async (req, res, next) => {
       return next(error);
     }
 
-    // 4. Verify the token signature and expiration
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Verify the JWT signature and expiration
+    let decoded;
 
-    // 5. Find the user associated with this token
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (error) {
+      if (
+        error instanceof jwt.JsonWebTokenError ||
+        error instanceof jwt.TokenExpiredError ||
+        error instanceof jwt.NotBeforeError
+      ) {
+        const authError = new Error("Invalid or expired authentication token");
+
+        authError.statusCode = 401;
+        return next(authError);
+      }
+
+      return next(error);
+    }
+
+    // Find the user associated with the token
     const user = await User.findById(decoded.id);
 
     if (!user) {
@@ -34,14 +50,13 @@ const authMiddleware = async (req, res, next) => {
       return next(error);
     }
 
-    // 6. Attach the authenticated user to the request
+    // Attach authenticated user to the request
     req.user = user;
 
-    // 7. Continue to the next middleware or controller
     next();
   } catch (error) {
-    error.statusCode = 401;
-    error.message = "Invalid or expired authentication token";
+    // Unexpected errors, such as database failures,
+    // are handled by the global error middleware.
     next(error);
   }
 };

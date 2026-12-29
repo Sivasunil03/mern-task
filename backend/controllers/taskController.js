@@ -32,6 +32,10 @@ export const createTask = async (req, res, next) => {
   }
 };
 
+const escapeRegex = (value) => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
 // GET ALL TASKS
 export const getTasks = async (req, res, next) => {
   try {
@@ -54,8 +58,10 @@ export const getTasks = async (req, res, next) => {
 
     // Search task titles
     if (search.trim()) {
+      const safeSearch = escapeRegex(search.trim());
+
       filter.title = {
-        $regex: search.trim(),
+        $regex: safeSearch,
         $options: "i",
       };
     }

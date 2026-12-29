@@ -48,14 +48,6 @@ const limiter = rateLimit({
 
 app.use("/api", limiter);
 
-// 7. Health check
-app.get("/api/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Task Tracker API is running",
-  });
-});
-
 // 8. Authentication routes
 app.use("/api/auth", authRoutes);
 
