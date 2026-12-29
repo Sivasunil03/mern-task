@@ -21,12 +21,6 @@ const navigationItems = [
     href: "#tasks",
     active: false,
   },
-  {
-    label: "Upcoming",
-    icon: FiCalendar,
-    href: "#upcoming",
-    active: false,
-  },
 ];
 
 function Sidebar({ open, onClose }) {
@@ -113,14 +107,6 @@ function Sidebar({ open, onClose }) {
 
         {/* Bottom section */}
         <div className="border-t border-slate-100 p-4">
-          <button
-            type="button"
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-          >
-            <FiSettings size={19} />
-            Settings
-          </button>
-
           <button
             type="button"
             onClick={logout}
