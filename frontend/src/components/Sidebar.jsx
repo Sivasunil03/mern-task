@@ -6,6 +6,7 @@ import {
   FiLogOut,
   FiX,
 } from "react-icons/fi";
+import { useAuth } from "../context/AuthContext";
 
 const navigationItems = [
   {
@@ -29,6 +30,7 @@ const navigationItems = [
 ];
 
 function Sidebar({ open, onClose }) {
+  const { user, logout } = useAuth();
   return (
     <>
       {/* Mobile overlay */}
@@ -121,23 +123,26 @@ function Sidebar({ open, onClose }) {
 
           <button
             type="button"
+            onClick={logout}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
           >
             <FiLogOut size={19} />
             Sign out
           </button>
 
-          {/* User profile */}
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-slate-50 p-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">
-              S
+              {user?.name?.charAt(0).toUpperCase() || "U"}
             </div>
 
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-slate-800">
-                Sunil
+                {user?.name || "User"}
               </p>
-              <p className="text-xs text-slate-500">TaskFlow account</p>
+
+              <p className="truncate text-xs text-slate-500">
+                {user?.email || ""}
+              </p>
             </div>
           </div>
         </div>
